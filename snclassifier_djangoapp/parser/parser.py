@@ -3,8 +3,13 @@ import re
 import pandas as pd
 from decouple import config
 
-class InvalidYoutubeLink(Exception):
-    pass
+class InvalidYoutubeLinkError(Exception):
+    def __str__(self):
+        return 'Invalid YouTube link format'
+
+class DisabledVideoCommentsError(Exception):
+    def __str__(self):
+        return 'This video has disabled comments'
 
 def get_video_comments(youtube_link, max_comments=100):
     # Extract the video ID from the YouTube link
@@ -16,7 +21,7 @@ def get_video_comments(youtube_link, max_comments=100):
         video_id = youtube_link.split('/')[-1].split('?')[0]
     else:
         # Other links
-        raise InvalidYoutubeLink("Invalid YouTube link format")
+        raise InvalidYoutubeLinkError
 
     API_KEY = config('API_KEY')
 
@@ -27,19 +32,22 @@ def get_video_comments(youtube_link, max_comments=100):
     comments = []
     nextPageToken = None
     while len(comments) < max_comments:
-        response = youtube.commentThreads().list(
-            part = 'snippet',
-            videoId = video_id,
-            textFormat = 'plainText',
-            pageToken = nextPageToken
-        ).execute()
-
-        for item in response['items']:
-            comment = item['snippet']['topLevelComment']['snippet']['textDisplay']
-            comments.append(comment)
-        nextPageToken = response.get('nextPageToken')
-        if not nextPageToken:
-            break
+        try:
+            response = youtube.commentThreads().list(
+                part = 'snippet',
+                videoId = video_id,
+                textFormat = 'plainText',
+                pageToken = nextPageToken
+            ).execute()
+            for item in response['items']:
+                comment = item['snippet']['topLevelComment']['snippet']['textDisplay']
+                comments.append(comment)
+            nextPageToken = response.get('nextPageToken')
+            if not nextPageToken:
+                break
+        except Exception as e:
+            if str(e).__contains__('has disabled comments'):
+                raise DisabledVideoCommentsError
     comments = pd.DataFrame({'Comment': comments})
 
     return comments

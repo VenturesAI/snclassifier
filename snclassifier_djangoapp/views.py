@@ -14,7 +14,7 @@ def about(request):
 def contact(request):
     return render(request, "snclassifier_djangoapp/contact.html")
 
-from .parser.parser import InvalidYoutubeLink, get_video_comments
+from .parser.parser import get_video_comments
 from snclassifier_djangoapp.predictions.get_youtube_predictions import YouTubePredictor
 from django.views.decorators.csrf import csrf_exempt
 import json
@@ -33,8 +33,9 @@ def process_data(request):
         try:
             comments = get_video_comments(user_input)
             comments = predictor.get_youtube_predictions(comments)
-        except InvalidYoutubeLink as e:
-            return JsonResponse({"error": str(e)}, status=400)
+        except Exception as e:
+            response_data = {"error": str(e), "response_error": True, "response_ok": False}
+            return JsonResponse(response_data)
 
         # Using defaultdict for storaging comments depending on predictions
         comment_dict = defaultdict(list)
