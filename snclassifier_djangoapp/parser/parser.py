@@ -1,5 +1,4 @@
 from googleapiclient.discovery import build
-import re
 import pandas as pd
 from decouple import config
 
@@ -14,6 +13,10 @@ class DisabledVideoCommentsError(Exception):
 class VideoIsNotFoundError(Exception):
     def __str__(self):
         return 'The video with this Id couldn\'t be found'
+
+class VideoWithoutCommentsError(Exception):
+    def __str__(self):
+        return 'This video doesn\'t have comments'
 
 def get_video_comments(youtube_link, max_comments=100):
     # Extract the video ID from the YouTube link
@@ -43,17 +46,26 @@ def get_video_comments(youtube_link, max_comments=100):
                 textFormat = 'plainText',
                 pageToken = nextPageToken
             ).execute()
+
+            if nextPageToken == None and len(response['items']) == 0:
+                raise VideoWithoutCommentsError
+
             for item in response['items']:
                 comment = item['snippet']['topLevelComment']['snippet']['textDisplay']
                 comments.append(comment)
             nextPageToken = response.get('nextPageToken')
             if not nextPageToken:
                 break
+
+        except VideoWithoutCommentsError:
+            raise
+
         except Exception as e:
             if str(e).__contains__('has disabled comments'):
                 raise DisabledVideoCommentsError
             if str(e).__contains__('could not be found'):
                 raise VideoIsNotFoundError
+
     comments = pd.DataFrame({'Comment': comments})
 
     return comments
