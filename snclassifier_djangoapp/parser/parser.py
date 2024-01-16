@@ -11,6 +11,10 @@ class DisabledVideoCommentsError(Exception):
     def __str__(self):
         return 'This video has disabled comments'
 
+class VideoIsNotFoundError(Exception):
+    def __str__(self):
+        return 'The video with this Id couldn\'t be found'
+
 def get_video_comments(youtube_link, max_comments=100):
     # Extract the video ID from the YouTube link
     if 'youtube.com' in youtube_link:
@@ -48,6 +52,8 @@ def get_video_comments(youtube_link, max_comments=100):
         except Exception as e:
             if str(e).__contains__('has disabled comments'):
                 raise DisabledVideoCommentsError
+            if str(e).__contains__('could not be found'):
+                raise VideoIsNotFoundError
     comments = pd.DataFrame({'Comment': comments})
 
     return comments
