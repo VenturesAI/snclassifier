@@ -4,11 +4,13 @@
 }
 
 .navbar {
+    display: flex;
     background-color: lightslategray;
     font-size: 1em;
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     color: white;
     padding: 8px 5px 8px 5px;
+    justify-content: space-between;
 }
 
 .navbar a {
@@ -38,4 +40,11 @@ input[name=message] {
 .message_list th,td {
     text-align: left;
     padding-right: 15px;
+}
+
+.navbar-login {
+    font-variant: small-caps;
+    color: white;
+    margin-top: 2px;
+    margin-right: 5px;
 }
