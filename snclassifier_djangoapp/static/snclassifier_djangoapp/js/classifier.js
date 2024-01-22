@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function() {
             neutralDiv.innerHTML = neutralJoinedValues || '';
             positiveDiv.innerHTML = positiveJoinedValues || '';
             document.getElementById("negative_title").innerHTML = "negative &#x1F922 (" + procentOfNegative + "%)";
-            document.getElementById("neutral_title").innerHTML = "neitral &#x1F610 (" + procentOfNeutral + "%)";
+            document.getElementById("neutral_title").innerHTML = "neutral &#x1F610 (" + procentOfNeutral + "%)";
             document.getElementById("positive_title").innerHTML = "positive &#x1F604 (" + procentOfPositive + "%)";
 
             document.getElementById("userInput").value = "";
