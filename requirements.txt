@@ -10,7 +10,6 @@ contourpy==1.2.0
 cycler==0.12.1
 cymem==2.0.8
 Django==5.0
-fastai==2.7.13
 fastcore==1.5.29
 fastdownload==0.0.7
 fastprogress==1.0.3
@@ -51,8 +50,6 @@ srsly==2.4.8
 sympy==1.12
 thinc==8.2.2
 threadpoolctl==3.2.0
-torch==2.1.2
-torchvision==0.16.2
 tqdm==4.66.1
 typer==0.9.0
 typing_extensions==4.9.0
@@ -61,8 +58,9 @@ urllib3==2.1.0
 wasabi==1.1.2
 weasel==0.3.4
 zipp==3.17.0
+openai ==1.8.0
 gunicorn
 Iterators
 google-api-python-client
 python-decouple
-langdetect
+

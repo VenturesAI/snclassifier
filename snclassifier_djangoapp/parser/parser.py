@@ -30,7 +30,7 @@ def get_video_comments(youtube_link, max_comments=100):
         # Other links
         raise InvalidYoutubeLinkError
 
-    API_KEY = config('API_KEY')
+    API_KEY = config('API_KEY_YOUTUBE')
 
     # Initialize the YouTube Data API
     youtube = build('youtube', 'v3', developerKey = API_KEY)

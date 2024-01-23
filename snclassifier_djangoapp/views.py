@@ -15,10 +15,10 @@ def contact(request):
     return render(request, "snclassifier_djangoapp/contact.html")
 
 from .parser.parser import get_video_comments
-from snclassifier_djangoapp.predictions.get_youtube_predictions import YouTubePredictor
+from snclassifier_djangoapp.predictions.get_youtube_predictions import get_youtube_predictions
 from django.views.decorators.csrf import csrf_exempt
 import json
-predictor = YouTubePredictor()
+#predictor = YouTubePredictor()
 
 def index(request):
     return render(request, 'snclassifier_djangoapp/classifier.html')
@@ -32,7 +32,8 @@ def process_data(request):
         # Process user_input here
         try:
             comments = get_video_comments(user_input)
-            comments = predictor.get_youtube_predictions(comments)
+            comments = get_youtube_predictions(comments)
+            #print(comments.head(10))
         except Exception as e:
             response_data = {"error": str(e), "response_error": True, "response_ok": False}
             return JsonResponse(response_data)
