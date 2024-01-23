@@ -1,0 +1,16 @@
+{% extends "snclassifier_djangoapp/layout.html" %}
+
+{% block title %}Create an account{% endblock %}
+
+{% block content %}
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'snclassifier_djangoapp/register.css' %}"/>
+
+    <h1 class="so">Create san account</h1>
+    <p>Please, sign up using the following form:</p>
+    <form class="your-form-class" action="." method="post">
+        {{ user_form.as_p }}
+        {% csrf_token %}
+        <p><input type="submit" value="Create my account"></p>
+    </form>
+{% endblock %}
