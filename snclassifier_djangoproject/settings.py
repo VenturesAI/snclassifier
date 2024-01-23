@@ -65,6 +65,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'snclassifier_djangoproject.context_processors.global_settings',
             ],
         },
         'DIRS': [os.path.join(BASE_DIR, 'snclassifier_djangoapp/templates/snclassifier_djangoapp')],
