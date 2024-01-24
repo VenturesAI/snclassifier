@@ -84,8 +84,8 @@ DATABASES = {
         'NAME': config('POSTGRES_DATABASE_NAME'),
         'USER': config('POSTGRES_USER'),
         'PASSWORD': config('POSTGRES_PASSWORD'),
-        'HOST': '127.0.0.1',
-        'PORT': '5433',
+        'HOST': config('POSTGRES_HOST'),
+        'PORT': config('POSTGRES_PORT'),
     }
 }
 
