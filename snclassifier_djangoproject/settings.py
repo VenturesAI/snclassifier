@@ -143,3 +143,5 @@ CORS_ALLOWED_ORIGINS = [
     "http://www.commentsclassifier.site",
     "http://commentsclassifier.site"
 ]
+
+CSRF_TRUSTED_ORIGINS = ['http://www.commentsclassifier.site']
