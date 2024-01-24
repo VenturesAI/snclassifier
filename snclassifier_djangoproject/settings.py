@@ -141,5 +141,7 @@ EMAIL_TIMEOUT = 15
 BUILD_ID = config('BUILD_ID')
 CORS_ALLOWED_ORIGINS = [
     "http://www.commentsclassifier.site",
-    "http://commentsclassifier.site"
+    "http://commentsclassifier.site",
+    "https://commentsclassifier.site",
+    "https://www.commentsclassifier.site",
 ]
