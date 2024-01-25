@@ -34,7 +34,6 @@ ALLOWED_HOSTS = ['www.commentsclassifier.site', 'commentsclassifier.site', '127.
 # Application definition
 
 INSTALLED_APPS = [
-    'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -52,7 +51,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware'
 ]
 
 ROOT_URLCONF = 'snclassifier_djangoproject.urls'
@@ -139,15 +137,3 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 15
 BUILD_ID = config('BUILD_ID')
-CORS_ALLOWED_ORIGINS = [
-    "http://www.commentsclassifier.site",
-    "http://commentsclassifier.site",
-    "https://commentsclassifier.site",
-    "https://www.commentsclassifier.site",
-]
-CSRF_TRUSTED_ORIGINS = [
-    "http://www.commentsclassifier.site",
-    "http://commentsclassifier.site",
-    "https://commentsclassifier.site",
-    "https://www.commentsclassifier.site",
-]
