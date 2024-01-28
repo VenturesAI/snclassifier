@@ -7,7 +7,7 @@ import pandas as pd
 import json
     
 def get_youtube_predictions(comments_df):
-    API_KEY = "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"
+    API_KEY = ""
     
     # Create a list from the values in the "Comments" column
     comments = comments_df['Comment'].tolist()
