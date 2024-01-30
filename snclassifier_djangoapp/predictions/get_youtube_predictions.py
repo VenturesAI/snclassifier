@@ -48,8 +48,8 @@ class YouTubePredictor:
             df["Comment"] = df["Comment"].str.replace(short_form, full_form)
         return df
 
-    
-    def get_youtube_predictions(self, comments, batch_size=32):
+
+    def get_predictions(self, comments, batch_size=32):
         # preprocess input data
         comments = self.preprocess_data(comments)
         comments = comments.sample(frac=1, random_state=42).reset_index(drop=True)
