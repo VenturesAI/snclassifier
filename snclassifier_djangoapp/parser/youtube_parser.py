@@ -1,6 +1,7 @@
 from googleapiclient.discovery import build
 import pandas as pd
 from decouple import config
+import argparse
 
 class InvalidYoutubeLinkError(Exception):
     def __str__(self):
@@ -67,5 +68,13 @@ def get_video_comments(youtube_link, max_comments=100):
                 raise VideoIsNotFoundError
 
     comments = pd.DataFrame({'Comment': comments})
-
     return comments
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description='VK Parser')
+    parser.add_argument('--url', required=True, help='VK Content Link')
+
+    args = parser.parse_args()
+    vk_url = args.url
+
+    get_video_comments(vk_url)
