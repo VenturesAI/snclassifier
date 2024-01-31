@@ -10,7 +10,7 @@ from transformers import BertForSequenceClassification, BertTokenizerFast, BertC
 #phrases = ["Да и вообще он мне не нравится, говно какое-то", "Это изумительный товар, всем советую его покупать!", "У нас прорвало трубу! Управляющая компания говнюки! Я на вас в суд подам!!", "Я тебе ничего не продам, ты, урод!", "Гендиром был назначен управляющий компанией тарабар тв."]
 #df = pd.DataFrame({"Comment": phrases})
 
-def get_youtube_predictions(df, batch_size=5):
+def get_youtube_predictions(df, batch_size=2):
     # Dataframe cleaning
     df["Comment"] = df["Comment"].str.replace(r'#\w+', '').str.replace(r'http\S+', '').str.replace(r'@\w+', '')
     # initialize the model
