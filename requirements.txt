@@ -68,3 +68,5 @@ python-decouple
 langdetect
 psycopg2
 django-cors-headers
+transformers==4.34.1
+torch

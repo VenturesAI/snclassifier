@@ -1,13 +1,14 @@
 from django.shortcuts import render
 
-from django.http import JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse
 
 from collections import defaultdict
+from collections.abc import Iterable
 
 from .forms import UserRegistrationForm
 
 from .parser.parser_router import get_comments
-from snclassifier_djangoapp.predictions.get_youtube_predictions import YouTubePredictor
+from snclassifier_djangoapp.predictions.get_youtube_predictions import get_youtube_predictions
 
 from django.views.decorators.csrf import csrf_exempt
 
@@ -23,7 +24,7 @@ def about(request):
 def contact(request):
     return render(request, "snclassifier_djangoapp/contact.html")
 
-predictor = YouTubePredictor()
+
 
 def index(request):
     return render(request, 'snclassifier_djangoapp/classifier.html')
@@ -37,7 +38,7 @@ def process_data(request):
         # Process user_input here
         try:
             comments = get_comments(user_input)
-            comments = predictor.get_predictions(comments)
+            comments = get_youtube_predictions(comments)
         except Exception as e:
             response_data = {"error": str(e), "response_error": True, "response_ok": False}
             return JsonResponse(response_data)

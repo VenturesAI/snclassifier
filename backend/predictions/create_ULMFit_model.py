@@ -1,13 +1,15 @@
-#accuracy 0.835990
 from fastai.text.all import *
 import pandas as pd
-from langdetect import detect
-import re
-from django.conf import settings
+from transformers import BertForSequenceClassification, BertTokenizerFast , Trainer
+from transformers import TrainingArguments
+from sklearn.model_selection import train_test_split
+import torch
+#from transformers import BertTokenizer, BertForSequenceClassification
 
-CSV_FILE_PATH = settings.BASE_DIR / "backend/predictions/datasets/comments.csv"
+CSV_FILE_PATH = "/content/ready_merged_comments.csv"
 
 comments = pd.read_csv(CSV_FILE_PATH)
+
 
 def preprocess_data(df):
     #delete empty rows, delete duplicates
@@ -15,7 +17,7 @@ def preprocess_data(df):
 
     df["Comment"] = df["Comment"].str.lower()
     df["Comment"] = df["Comment"].str.replace(r'#\w+', '').str.replace(r'http\S+', '').str.replace(r'@\w+', '')
-
+    df['Sentiment'] = df['Sentiment'].astype(int)
     # Defining list of Abbreviations to be expanded to its original form
     abbreviations = {'fyi': 'for your information',
                  'lol': 'laugh out loud',
@@ -49,42 +51,61 @@ def preprocess_data(df):
 comment_2 = preprocess_data(comments)
 df_lm = comment_2
 
-dls_lm = DataBlock(
-    blocks=TextBlock.from_df('Comment', is_lm=True),
-    get_x=ColReader('text'),splitter=RandomSplitter(0.1))
-dls_lm = dls_lm.dataloaders(df_lm , bs=32, seq_len=72)
 
-learn = language_model_learner(dls_lm, AWD_LSTM, drop_mult=0.3, metrics=[accuracy]).to_fp16()
+torch.cuda.empty_cache()
 
-learn.fine_tune(5, 1e-2)
-learn.save_encoder('finetuned')
+# load the transformers bert model and bert tokenizer
+model = BertForSequenceClassification.from_pretrained('bert-base-multilingual-uncased', num_labels=3)
+tokenizer = BertTokenizerFast.from_pretrained('bert-base-multilingual-uncased')
 
-blocks = (TextBlock.from_df('Comment', seq_len=dls_lm.seq_len, vocab=dls_lm.vocab), CategoryBlock())
-dls = DataBlock(blocks=blocks,
-                get_x=ColReader('text'),
-                get_y=ColReader('Sentiment'),
-                splitter=RandomSplitter(0.2))
+# assuming you have a pandas dataframe with columns ['comment', 'sentiment']
+# convert into list for processing
+comments = df_lm['Comment'].tolist()
+sentiments = df_lm['Sentiment'].tolist()
 
-dls = dls.dataloaders(comment_2, bs=32)
-dls.show_batch(max_n=3)
+# split your data into train and validation
+train_comments, val_comments, train_labels, val_labels = train_test_split(comments, sentiments, test_size=0.2)
 
-learn_2 = text_classifier_learner(dls, AWD_LSTM, metrics=[accuracy]).to_fp16()
-learn_2.load_encoder('finetuned')
+# use bert tokenizer to encode the comments for bert
+train_encodings = tokenizer(train_comments, truncation='longest_first', padding='max_length')
+val_encodings = tokenizer(val_comments, truncation='longest_first', padding='max_length')
 
-learn_2.fit_one_cycle(1, 1e-2)
+# prepare the data for pytorch
+class dataset(torch.utils.data.Dataset):
+    def __init__(self, encodings, labels):
+        self.encodings = encodings
+        self.labels = labels
 
-# Applying gradual unfreezing of one layer after another
-#learn_2.freeze_to(-2)
-#learn_2.fit_one_cycle(3, slice(1e-3/(2.6**4),1e-2))
+    def __getitem__(self, idx):
+        item = {key: torch.tensor(val[idx]) for key, val in self.encodings.items()}
+        item['labels'] = torch.tensor(self.labels[idx])
+        return item
 
-learn_2.freeze_to(-3)
-learn_2.fit_one_cycle(3, slice(5e-3/(2.6**4),1e-2))
+    def __len__(self):
+        return len(self.labels)
 
-learn_2.unfreeze()
-learn_2.fit_one_cycle(5, slice(1e-3/(2.6**4),3e-3))
+train_dataset = dataset(train_encodings, train_labels)
+val_dataset = dataset(val_encodings, val_labels)
 
-predictions = learn_2.get_preds(dl=learn_2.dls.test_dl(comment_2["Comment"].iloc[:5], bs=32))
-predicted_classes = predictions[0].argmax(dim=1)
-print(predicted_classes)
+# fine-tuning the model
+training_args = TrainingArguments(
+    output_dir='./results',
+    num_train_epochs=5,
+    per_device_train_batch_size=30,
+    per_device_eval_batch_size=30,
+    warmup_steps=500,
+    weight_decay=0.01,
+    logging_dir='./logs',
+)
 
-learn_2.export('backend/predictions/saved_ml_models/ULMFiT_model.pkl')
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=train_dataset,
+    eval_dataset=val_dataset
+)
+
+trainer.train()
+
+# save your model
+torch.save(model.state_dict(), './model')

@@ -18,4 +18,4 @@ EXPOSE 8000
 
 RUN mkdir -p /log/gunicorn
 # Запускаем Gunicorn на порту 3000
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers=1", "snclassifier_djangoproject.wsgi:application"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers=1", "--timeout", "120", "snclassifier_djangoproject.wsgi:application"]

@@ -1,65 +1,44 @@
 #Here you will find method get_youtube_predictions(comments) which requires as imput pandas DataFrame with column "Comment".
 #As output you will get tensor with predictions, where 0 - negative comment, 1 - neutral, 2 -positive.
-
-from fastai.text.all import *
+# import necessary libraries
 import pandas as pd
-from langdetect import detect
-import re
+import numpy as np
+import torch
+from transformers import BertForSequenceClassification, BertTokenizerFast, BertConfig
 
-class YouTubePredictor:
-    def __init__(self, model_path='backend/predictions/saved_ml_models/ULMFiT_model.pkl'):
-        # Load the model during initialization
-        self.learn = load_learner(model_path)
+# Prepare data for test.
+#phrases = ["Да и вообще он мне не нравится, говно какое-то", "Это изумительный товар, всем советую его покупать!", "У нас прорвало трубу! Управляющая компания говнюки! Я на вас в суд подам!!", "Я тебе ничего не продам, ты, урод!", "Гендиром был назначен управляющий компанией тарабар тв."]
+#df = pd.DataFrame({"Comment": phrases})
 
-    def preprocess_data(self, df):
-        #delete empty rows
-        df = df.dropna().drop_duplicates()
-        df["Comment"] = df["Comment"].str.lower()
+def get_youtube_predictions(df, batch_size=5):
+    # Dataframe cleaning
+    df["Comment"] = df["Comment"].str.replace(r'#\w+', '').str.replace(r'http\S+', '').str.replace(r'@\w+', '')
+    # initialize the model
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = BertForSequenceClassification.from_pretrained('bert-base-multilingual-uncased', num_labels=3).to(device)
+    tokenizer = BertTokenizerFast.from_pretrained('bert-base-multilingual-uncased')
 
-        # Vectorized cleaning
-        df["Comment"] = df["Comment"].str.replace(r'#\w+', '').str.replace(r'http\S+', '').str.replace(r'@\w+', '')
+    comments = df['Comment'].tolist()
+    # load the trained weights
+    model.load_state_dict(torch.load('backend/predictions/models/model/torch_model', map_location = device))
 
-        # Defining list of Abbreviations to be expanded to its original form
-        abbreviations = {'fyi': 'for your information',
-                    'lol': 'laugh out loud',
-                    'loza': 'laughs out loud',
-                    'lmao': 'laughing',
-                    'rofl': 'rolling on the floor laughing',
-                    'vbg': 'very big grin',
-                    'xoxo': 'hugs and kisses',
-                    'xo': 'hugs and kisses',
-                    'brb': 'be right back',
-                    'tyt': 'take your time',
-                    'thx': 'thanks',
-                    'abt': 'about',
-                    'bf': 'best friend',
-                    'diy': 'do it yourself',
-                    'faq': 'frequently asked questions',
-                    'fb': 'facebook',
-                    'idk': 'i don\'t know',
-                    'asap': 'as soon as possible',
-                    'syl': 'see you later',
-                    'nvm': 'never mind',
-                    'frfr':'for real for real',
-                    'istg':'i swear to god',}
+    # set the model to evaluate mode to deactivate the dropout modules
+    model.eval()
 
+    num_batches = (len(comments) + batch_size - 1) // batch_size
+    predicted_categories = []
 
-        for short_form, full_form in abbreviations.items(): # Expanding the Abbreviations
-            df["Comment"] = df["Comment"].str.replace(short_form, full_form)
-        return df
+    for i in range(num_batches):
+        batch_comments = comments[i * batch_size: (i + 1) * batch_size]
+        inputs = tokenizer(batch_comments, return_tensors="pt", truncation='longest_first', padding='max_length').to(device)
+        outputs = model(**inputs)
+        _, batch_predicted_categories = torch.max(outputs.logits, dim=1)
+        predicted_categories.extend(batch_predicted_categories.tolist())
 
+    df["Predictions"] = predicted_categories
+    #print(df.head())
 
-    def get_predictions(self, comments, batch_size=32):
-        # preprocess input data
-        comments = self.preprocess_data(comments)
-        comments = comments.sample(frac=1, random_state=42).reset_index(drop=True)
+    return df
 
-        # load input dataframe in FastAI dataloader (test_dl) with the specified batch size
-        test_dl = self.learn.dls.test_dl(comments["Comment"], bs=batch_size)
-
-        # Make prediction
-        preds, _ = self.learn.get_preds(dl=test_dl)
-        predicted_classes = preds.argmax(dim=1)
-        comments["Predictions"] = predicted_classes.numpy()
-
-        return comments
+# Test the method
+#get_youtube_predictions(df)
