@@ -5,6 +5,7 @@ import pandas as pd
 import numpy as np
 import torch
 from transformers import BertForSequenceClassification, BertTokenizerFast, BertConfig
+import gc 
 
 # Prepare data for test.
 #phrases = ["Да и вообще он мне не нравится, говно какое-то", "Это изумительный товар, всем советую его покупать!", "У нас прорвало трубу! Управляющая компания говнюки! Я на вас в суд подам!!", "Я тебе ничего не продам, ты, урод!", "Гендиром был назначен управляющий компанией тарабар тв."]
@@ -27,13 +28,17 @@ def get_youtube_predictions(df, batch_size=2):
 
     num_batches = (len(comments) + batch_size - 1) // batch_size
     predicted_categories = []
-
-    for i in range(num_batches):
-        batch_comments = comments[i * batch_size: (i + 1) * batch_size]
-        inputs = tokenizer(batch_comments, return_tensors="pt", truncation='longest_first', padding='max_length').to(device)
-        outputs = model(**inputs)
-        _, batch_predicted_categories = torch.max(outputs.logits, dim=1)
-        predicted_categories.extend(batch_predicted_categories.tolist())
+    with torch.no_grad():
+        for i in range(num_batches):
+            batch_comments = comments[i * batch_size: (i + 1) * batch_size]
+            inputs = tokenizer(batch_comments, return_tensors="pt", truncation='longest_first', padding='max_length').to(device)
+            outputs = model(**inputs)
+            _, batch_predicted_categories = torch.max(outputs.logits, dim=1)
+            predicted_categories.extend(batch_predicted_categories.tolist())
+            # delete the used variables to free up GPU memory
+            del inputs, outputs, batch_predicted_categories
+            gc.collect()
+            torch.cuda.empty_cache()
 
     df["Predictions"] = predicted_categories
     #print(df.head())
