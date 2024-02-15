@@ -1,9 +1,8 @@
 from django.shortcuts import render
 
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import JsonResponse
 
 from collections import defaultdict
-from collections.abc import Iterable
 
 from .forms import UserRegistrationForm
 
@@ -24,20 +23,17 @@ def about(request):
 def contact(request):
     return render(request, "snclassifier_djangoapp/contact.html")
 
-
-
 def index(request):
     return render(request, 'snclassifier_djangoapp/classifier.html')
 
 @csrf_exempt
 def process_data(request):
-    if request.method == 'POST':
-        data = json.loads(request.body)
-        user_input = data['user_input']
+    if request.method == 'GET':
+        content_url = request.GET.get('content_url')
 
         # Process user_input here
         try:
-            comments = get_comments(user_input)
+            comments = get_comments(content_url)
             comments = get_youtube_predictions(comments)
         except Exception as e:
             response_data = {"error": str(e), "response_error": True, "response_ok": False}
@@ -55,11 +51,13 @@ def process_data(request):
 
         # Используем dictionary comprehension для вычисления процентов
         percentages = {key: round(len(comment_list) / common_lists_length * 100, 1) for key, comment_list in comment_dict.items()}
-
         # Добавим проценты в словарь
         comment_dict['percentages'] = percentages
 
         return JsonResponse(comment_dict, safe=False)
+
+    else:
+        return JsonResponse({'error': 'This request method is not supported'}, status=405)
 
 def register(request):
     if request.method == 'POST':
