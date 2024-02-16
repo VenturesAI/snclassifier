@@ -7,4 +7,5 @@ urlpatterns = [
     path("contact/", views.contact, name="contact"),
     path("process_data/", views.process_data, name="process_data"),
     path("accounts/register/", views.register, name="register"),
+    path('distribute_comments/', views.process_data, name='process_api_data'),
 ]
