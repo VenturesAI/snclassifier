@@ -7,12 +7,13 @@ from collections import defaultdict
 from .forms import UserRegistrationForm
 
 from .parser.parser_router import get_comments
-from snclassifier_djangoapp.predictions.get_youtube_predictions import get_youtube_predictions
 
 from django.views.decorators.csrf import csrf_exempt
 
-import json
+import pandas as pd
 
+import traceback
+import requests
 
 def home(request):
     return render(request, "snclassifier_djangoapp/home.html")
@@ -34,16 +35,20 @@ def process_data(request):
         # Process user_input here
         try:
             comments = get_comments(content_url)
-            comments = get_youtube_predictions(comments)
+            url = 'http://130.193.43.249:5000/classify_comments'
+            responce= requests.post(url, json={"comments": comments})
+            responce_json = responce.json()
+            classified_comments = pd.DataFrame(responce_json)
         except Exception as e:
+            traceback.print_exc()
             response_data = {"error": str(e), "response_error": True, "response_ok": False}
             return JsonResponse(response_data)
 
         # Using defaultdict for storaging comments depending on predictions
         comment_dict = defaultdict(list)
 
-        for index, row in comments.iterrows():
-            comment = row['Comment']
+        for index, row in classified_comments.iterrows():
+            comment = row['Comments']
             prediction = row['Predictions']
             comment_dict[prediction].append(comment)
 
