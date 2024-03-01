@@ -2,6 +2,7 @@ from googleapiclient.discovery import build
 import pandas as pd
 from decouple import config
 import argparse
+from ..constants import MAX_SIZE
 
 class InvalidYoutubeLinkError(Exception):
     def __str__(self):
@@ -19,7 +20,7 @@ class VideoWithoutCommentsError(Exception):
     def __str__(self):
         return 'This video doesn\'t have comments'
 
-def get_video_comments(youtube_link, max_comments=200):
+def get_video_comments(youtube_link):
     # Extract the video ID from the YouTube link
     if 'youtube.com' in youtube_link:
         # Link for Web version
@@ -39,7 +40,7 @@ def get_video_comments(youtube_link, max_comments=200):
     # Request video comments
     comments = []
     nextPageToken = None
-    while len(comments) < max_comments:
+    while len(comments) < MAX_SIZE:
         try:
             response = youtube.commentThreads().list(
                 part = 'snippet',
@@ -74,6 +75,6 @@ if __name__ == "__main__":
     parser.add_argument('--url', required=True, help='VK Content Link')
 
     args = parser.parse_args()
-    vk_url = args.url
+    youtube_url = args.url
 
-    get_video_comments(vk_url)
+    get_video_comments(youtube_url)
