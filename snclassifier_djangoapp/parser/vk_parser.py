@@ -2,6 +2,7 @@ import requests
 import pandas as pd
 import argparse
 from decouple import config
+from ..constants import MAX_SIZE
 
 def get_vk_comments(vk_link):
     if 'wall' in vk_link:
@@ -27,7 +28,7 @@ def get_vk_comments(vk_link):
     offset = 0
     all_comments = []
 
-    while True:
+    while True & offset < MAX_SIZE:
         response = requests.get(url,
             params={'access_token': config('VK_ACCESS_TOKEN'),
                     'v': '5.199',

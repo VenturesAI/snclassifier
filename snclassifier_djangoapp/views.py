@@ -11,6 +11,7 @@ from .parser.parser_router import get_comments
 from django.views.decorators.csrf import csrf_exempt
 
 import pandas as pd
+import traceback
 
 import traceback
 import requests
